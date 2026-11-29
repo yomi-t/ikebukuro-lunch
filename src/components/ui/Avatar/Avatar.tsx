@@ -11,7 +11,8 @@ export default function Avatar({ size, user }: Props) {
   const userData: User = user ?? {
     uid: "",
     name: "",
-    role: "member"
+    role: "member",
+    team: ""
   }
 
   return (

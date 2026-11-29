@@ -38,7 +38,8 @@ export default function SignInProvider({ isLoading, children }: Props) {
             setUser({
               uid: user.uid,
               name: "",
-              role: "member"
+              role: "member",
+              team: ""
             })
           }
         } else {

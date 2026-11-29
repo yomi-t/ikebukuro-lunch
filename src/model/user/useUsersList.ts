@@ -25,7 +25,8 @@ export const useUsersList = () => {
           const newUser: User = {
             uid: data.uid ?? change.doc.id,
             name: data.name ?? "",
-            role: data.role ?? "member"
+            role: data.role ?? "member",
+            team: data.team ?? ""
           }
           setUsersList((currentValue) => [newUser, ...currentValue])
         }

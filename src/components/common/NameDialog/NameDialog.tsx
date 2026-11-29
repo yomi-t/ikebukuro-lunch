@@ -8,6 +8,7 @@ import Spacer from "@/components/ui/Spacer"
 import * as RadioGroup from "@radix-ui/react-radio-group"
 import { MEMBER, MENTOR, Role } from "@/data/User"
 import Avatar from "@/components/ui/Avatar"
+import { useTeams } from "@/model/team/useTeams"
 import { useSetUser, useUserValue } from "@/context/UserContext"
 
 export default function NameDialog() {
@@ -15,10 +16,15 @@ export default function NameDialog() {
   const [user, setUser] = [useUserValue(), useSetUser()]
   const isNameNotDetermined = user?.name === undefined || user?.name === ""
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(isNameNotDetermined)
+  const teams = useTeams()
+  const [team, setTeam] = useState<string>("")
   const [role, setRole] = useState<string>(MEMBER)
+  const isTeamValid = teams.some((t) => t.id === team)
+  const isTeamOfUserNotDetermined = teams.length > 0 && !teams.some((t) => t.id === user?.team)
 
   useEffect(() => {
     setName(user?.name ?? "")
+    setTeam(user?.team ?? "")
     if (!user?.role) {
       return
     }
@@ -26,8 +32,21 @@ export default function NameDialog() {
     setIsDialogOpen(user?.name === undefined || user?.name === "")
   }, [user])
 
+  useEffect(() => {
+    // 班が未設定（または削除された）既存ユーザーには入力を促す
+    if (user?.name && isTeamOfUserNotDetermined) {
+      setIsDialogOpen(true)
+    }
+  }, [user?.name, isTeamOfUserNotDetermined])
+
+  const isSaveDisabled = name === "" || (teams.length > 0 && !isTeamValid)
+
   const onChangeName = (event: React.ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value)
+  }
+
+  const onChangeTeam = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setTeam(event.target.value)
   }
 
   const onClickSave = async () => {
@@ -46,12 +65,13 @@ export default function NameDialog() {
         return {
           uid: currentValue.uid,
           name: name,
-          role: userRole
+          role: userRole,
+          team: team
         }
       }
     })
 
-    await setUserDocData({ userId: user.uid, user: { uid: user.uid, name: name, role: userRole } })
+    await setUserDocData({ userId: user.uid, user: { uid: user.uid, name: name, role: userRole, team: team } })
   }
 
   return (
@@ -86,6 +106,31 @@ export default function NameDialog() {
             value={name}
             onChange={onChangeName}
           />
+        </fieldset>
+
+        <fieldset className={styles.Fieldset}>
+          <label
+            className={styles.Label}
+            htmlFor="team"
+          >
+            誰の班？
+          </label>
+          <select
+            className={styles.Input}
+            id="team"
+            value={team}
+            onChange={onChangeTeam}
+          >
+            <option value="">{teams.length === 0 ? "（選択肢がありません）" : "選択してください（必須）"}</option>
+            {teams.map((t) => (
+              <option
+                key={t.id}
+                value={t.id}
+              >
+                {t.name}
+              </option>
+            ))}
+          </select>
         </fieldset>
 
         <form>
@@ -138,8 +183,8 @@ export default function NameDialog() {
         <div style={{ display: "flex", marginTop: 25, justifyContent: "flex-end" }}>
           <button
             onClick={onClickSave}
-            disabled={name === ""}
-            className={name === "" ? styles.buttonDisabled : styles.button}
+            disabled={isSaveDisabled}
+            className={isSaveDisabled ? styles.buttonDisabled : styles.button}
           >
             保存
           </button>

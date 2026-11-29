@@ -10,7 +10,8 @@ export const getUserDocData = async (userId: string): Promise<User | null> => {
     return {
       uid: data.uid ?? docSnapshot.id,
       name: data.name ?? "",
-      role: data.role ?? "member"
+      role: data.role ?? "member",
+      team: data.team ?? ""
     }
   } else {
     return null

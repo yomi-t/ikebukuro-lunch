@@ -12,8 +12,8 @@ import Dialog from "@/components/ui/Dialog"
 import { updateRestaurant } from "@/model/restaurant/updateRestaurantDocData"
 import { Restaurant } from "@/data/Restaurant"
 import UsersDialog from "@/components/features/UsersDialog"
-import { useUsersList } from "@/model/user/useUsersList"
 import { useUserValue } from "@/context/UserContext"
+import TeamsDialog from "@/components/features/TeamsDialog"
 import Button from "@/components/ui/Button"
 
 export default function Home() {
@@ -21,13 +21,7 @@ export default function Home() {
   const restaurants = useRestaurants()
   const isVotingEnabled = useVotingStatus()
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
-  const users = useUsersList()
-  const usersDeterminedIds = restaurants.map((restaurant) => restaurant.attendantsIds).flat()
-  const usersDetermined = users.filter(($0) => {
-    if (usersDeterminedIds.includes($0.uid)) {
-      return $0
-    }
-  })
+  const votedUserIds = Array.from(new Set(restaurants.flatMap((restaurant) => restaurant.attendantsIds)))
   const restaurantsSorted = restaurants
     .filter((restaurant) => !restaurant.isHidden)
     .sort((a, b) => b.pastAttendantsIds.length - a.pastAttendantsIds.length)
@@ -60,24 +54,6 @@ export default function Home() {
       await updateRestaurant({ docId: restaurant.id, restaurant: modifiedProperties })
     }
   }
-
-  const usersNotDeterminedIds = Array.from(new Map(users.map((user) => [user.name, user])).values())
-    .filter((user) => {
-      if (usersDeterminedIds.includes(user.uid)) {
-        return false
-      } else {
-        return true
-      }
-    })
-    .filter((user) => {
-      const usersDeterminedNames = usersDetermined.map(($0) => $0.name)
-      if (usersDeterminedNames.includes(user.name)) {
-        return false
-      } else {
-        return true
-      }
-    })
-    .map((user) => user.uid)
 
   return (
     <div>
@@ -129,16 +105,19 @@ export default function Home() {
           >
             非表示のお店をすべて再表示
           </button>
+          <Spacer size={20} />
+          <TeamsDialog />
         </div>
       )}
       <Spacer size={20} />
 
       {isVotingEnabled && (
         <div className={styles.topInfoArea}>
-          <span>未投票</span>
+          <span>投票済み</span>
           <UsersDialog
-            title="未投票"
-            userIds={usersNotDeterminedIds}
+            title="投票済み（班ごと）"
+            userIds={votedUserIds}
+            groupByTeam={true}
           />
         </div>
       )}

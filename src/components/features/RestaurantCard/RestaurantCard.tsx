@@ -50,6 +50,14 @@ export default function RestaurantCard({ restaurant }: Props) {
       return
     }
     if (restaurant.attendantsIds.includes(user.uid)) {
+      if (restaurant.guidesIds.includes(user.uid)) {
+        await updateRestaurantArray({
+          docId: restaurant.id,
+          key: "guidesIds",
+          value: user.uid,
+          method: "remove"
+        })
+      }
       await updateRestaurantArray({
         docId: restaurant.id,
         key: "attendantsIds",
