@@ -17,3 +17,11 @@
   display: flex;
   align-items: center;
 }
+
+.teamHeading {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-supporting-text);
+  border-bottom: solid 1px var(--c-border-light);
+  padding-bottom: 4px;
+}

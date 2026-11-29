@@ -6,6 +6,7 @@ export type User = {
   uid: string
   name: string
   role: Role
+  team: string
 }
 
 export type AttendanceRole = "guide" | "stay"
