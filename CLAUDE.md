@@ -38,4 +38,4 @@
 
 ## Git
 
-- `origin` は moyotsukai/ikebukuro-lunch、`yomi` は yomi-t/ikebukuro-lunch。push 先はユーザーに確認する
+- `origin` は yomi-t/ikebukuro-lunch (元の moyotsukai/ikebukuro-lunch への参照は削除済み)
